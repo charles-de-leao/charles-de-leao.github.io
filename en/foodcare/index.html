@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charles Leão · Developer portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens (Liquid Glass Orange) ===== */
+:root{
+  --bg:#050a14;
+  --orange:#ff7a00; --orange-light:#ffb347; --orange-deep:#c2410c; --amber:#d97706;
+  --white-70:rgba(255,255,255,.7); --white-50:rgba(255,255,255,.5);
+  --gray-300:#d1d5db; --gray-400:#9ca3af; --gray-500:#6b7280;
+  --heading:'Montserrat','Prompt',system-ui,sans-serif;
+  --body:'Open Sans','Prompt',system-ui,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:#fff;overflow-x:hidden;cursor:none;line-height:1.6}
+::selection{background:rgba(255,122,0,.5);color:#fff}
+h1,h2,h3,h4,.font-heading{font-family:var(--heading)}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--orange)}
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ===== Glass panel ===== */
+.glass-panel{
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
+  border-top:1px solid rgba(255,255,255,.15);border-left:1px solid rgba(255,255,255,.08);
+  border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.05);
+  box-shadow:0 8px 32px 0 rgba(0,0,0,.3);
+  position:relative;overflow:hidden;transition:all .5s var(--ease);
+}
+.glass-panel::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);transition:.5s;pointer-events:none;z-index:20}
+.glass-panel.lift:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3);transform:translateY(-5px);box-shadow:0 15px 40px rgba(255,122,0,.1)}
+.glass-panel.lift:hover::before{left:100%;transition:.7s ease-in-out}
+
+/* ===== Ambient ===== */
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.liquid-blob{position:absolute;border-radius:50%;filter:blur(80px);animation:float 10s infinite alternate var(--ease)}
+@keyframes float{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,50px) scale(1.1)}}
+.noise-overlay{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.04;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ===== Cursor (ring + dot + trail) ===== */
+#cursor-ring{position:fixed;top:0;left:0;width:28px;height:28px;border:1.5px solid rgba(255,138,30,.85);border-radius:9999px;
+  pointer-events:none;z-index:10000;transform:translate(-50%,-50%) scale(1);
+  box-shadow:0 0 0 2px rgba(194,65,12,.15),0 0 30px rgba(255,122,0,.25);
+  transition:width .2s,height .2s,border-color .2s,box-shadow .2s,transform .06s,opacity .2s;opacity:.9}
+#cursor-dot{position:fixed;top:0;left:0;width:6px;height:6px;background:rgba(255,179,71,.95);border-radius:9999px;
+  pointer-events:none;z-index:10001;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,179,71,.6);opacity:.9}
+.cursor-seg{position:fixed;top:0;left:0;border-radius:9999px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;will-change:left,top}
+@media (hover:none),(max-width:767px){body{cursor:auto}#cursor-ring,#cursor-dot,.cursor-seg{display:none}}
+
+/* ===== Motion utils ===== */
+.split-line{overflow:hidden;display:block}
+.split-line>span{display:block;transform:translateY(100%);transition:transform 1.2s cubic-bezier(.23,1,.32,1)}
+.hero-revealed .split-line>span{transform:translateY(0)}
+.reveal{opacity:0;transform:translateY(30px);transition:all .8s cubic-bezier(.5,0,0,1)}
+.reveal.active{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d5{transition-delay:.5s}
+
+/* ===== Small components ===== */
+.section-label{position:absolute;top:0;left:48px;transform:translateY(-50%);z-index:20;
+  padding:4px 12px;border-radius:4px;font:10px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--gray-400)}
+/* Job title: Electric Card + Beam Gradient */
+.role-card{position:relative;display:inline-flex;padding:1px;border-radius:999px;overflow:hidden;background:#171717;
+  box-shadow:0 0 30px rgba(249,115,22,.3),inset 0 0 20px rgba(249,115,22,.1)}
+.role-border{position:absolute;inset:0;background:linear-gradient(to bottom,#fde047,#f97316,transparent);opacity:.35}
+.role-beam{position:absolute;top:50%;left:50%;width:640px;height:640px;margin:-320px 0 0 -320px;
+  background:conic-gradient(from 90deg at 50% 50%,transparent 0%,transparent 75%,#ffb347 92%,#ff7a00 100%);
+  animation:beam-spin 3s linear infinite}
+@keyframes beam-spin{to{transform:rotate(360deg)}}
+.role-inner{position:relative;z-index:1;display:inline-flex;align-items:center;padding:12px 24px;border-radius:999px;background:#0A0A0A}
+.role-inner::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(50% 60% at 50% 100%,rgba(249,115,22,.14),transparent)}
+.role{display:inline-flex;align-items:center;white-space:pre;font:500 1.05rem/1 var(--heading);color:var(--white-70)}
+.role b{font-weight:600;color:var(--orange)}
+@keyframes pulse{50%{opacity:.4}}
+.micro{font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--gray-300)}
+.caption{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500)}
+.tag{display:inline-block;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:#fff}
+.tag-popular{background:var(--orange);box-shadow:0 10px 15px -3px rgba(249,115,22,.2);font-weight:700}
+.icon-box{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);border:1px solid rgba(255,255,255,.1);color:var(--orange);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+.icon{display:inline-block;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-secondary{display:inline-block;padding:12px 28px;border-radius:12px;color:var(--white-70);font-size:12px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.12em;border:1px solid rgba(255,255,255,.1)}
+.btn-secondary:hover{background:#fff;color:#000;border-color:#fff}
+
+/* ===== Nav ===== */
+nav{position:fixed;top:0;width:100%;z-index:60;padding:16px 0}
+nav .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-radius:999px}
+.brand{display:flex;align-items:center;gap:6px;font:700 20px/1 var(--heading);letter-spacing:-.05em}
+.brand .orb{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--orange-light),var(--orange-deep));
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(255,122,0,.35);transition:transform .3s;
+  font:800 13px/1 var(--heading);letter-spacing:0}
+.brand:hover .orb{transform:scale(1.05)}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--white-70);transition:color .2s}
+.nav-links a:hover{color:#fff}
+@media (max-width:767px){.nav-links{display:none}}
+
+/* ===== Hero ===== */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:120px 0 150px}
+#hero .hero-label{position:absolute;top:112px;left:48px}
+#hero h1{font-size:clamp(3.6rem,11vw,9rem);font-weight:600;line-height:.85;letter-spacing:-.025em;filter:drop-shadow(0 25px 25px rgba(0,0,0,.15))}
+#hero h1 .fade{background:linear-gradient(to bottom,#fff,#fff 40%,rgba(255,255,255,.2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#hero .lead{margin:32px auto 0;max-width:620px;font-size:clamp(1.05rem,1.6vw,1.25rem);font-weight:300;color:rgba(209,213,219,.8);line-height:1.7}
+#hero .lead span{color:#fff;border-bottom:1px solid rgba(255,122,0,.5);padding-bottom:2px;transition:all .3s}
+#hero .lead span:hover{color:var(--orange);border-color:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:820px;margin:56px auto 0}
+.stat{padding:16px 20px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-400);line-height:1.3}
+.stat b{font:600 1.6rem/1 var(--heading);font-variant-numeric:tabular-nums}
+@media (max-width:767px){.stats{grid-template-columns:repeat(2,1fr)}#hero .hero-label{display:none}}
+/* Electric Card (orange glow) */
+.electric-card{position:relative;max-width:820px;margin:48px auto 0;background:#171717;border-radius:32px;padding:2px;overflow:hidden;
+  box-shadow:0 0 30px rgba(249,115,22,.3),inset 0 0 20px rgba(249,115,22,.1)}
+.ec-border{position:absolute;inset:0;background:linear-gradient(to bottom,#fde047,#f97316,transparent);opacity:.8;z-index:0}
+.ec-inner{position:relative;z-index:1;background:#0A0A0A;border-radius:30px;padding:32px;text-align:left;overflow:hidden}
+.ec-glow{position:absolute;top:0;right:0;width:100%;height:160px;background:linear-gradient(to bottom,rgba(249,115,22,.1),transparent);pointer-events:none}
+.ec-inner h3{position:relative;font-family:var(--body);font-size:1.25rem;font-weight:400;margin-bottom:8px}
+.ec-desc{position:relative;font-size:12px;color:#a3a3a3;line-height:1.6;margin-bottom:28px}
+.ec-divider{position:relative;height:1px;background:linear-gradient(to right,transparent,rgba(249,115,22,.5),transparent);margin-bottom:28px;display:flex;align-items:center;justify-content:center}
+.ec-divider span{background:#0A0A0A;padding:0 8px;font-size:10px;text-transform:uppercase;color:#a3a3a3;letter-spacing:.05em}
+.ec-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ec-label{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#737373;margin-bottom:12px}
+.ec-grid ul{list-style:none}
+.ec-grid li{display:flex;align-items:center;gap:10px;font-size:12px;color:#d4d4d4;margin:10px 0}
+.ec-grid li .icon{width:16px;height:16px;color:#f97316;stroke-width:2;flex-shrink:0}
+@media (max-width:767px){.ec-grid{grid-template-columns:repeat(2,1fr)}.ec-inner{padding:24px}}
+.scroll-down{position:absolute;bottom:40px;left:0;right:0;width:max-content;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-down .line{width:1px;height:48px;background:linear-gradient(to bottom,var(--orange),transparent)}
+
+/* ===== Sections ===== */
+.ds-section{position:relative;padding:8rem 0;z-index:10}
+.section-head{margin-bottom:5rem;max-width:720px}
+.section-title{font:500 2rem/1.2 var(--heading);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem}
+.section-head p{font-size:1.125rem;color:var(--white-70);line-height:1.75}
+
+/* ===== Journey ===== */
+#journey{padding-bottom:4rem}
+#trail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+#trail .base{fill:none;stroke:rgba(255,255,255,.1);stroke-width:2;stroke-dasharray:2 10;stroke-linecap:round}
+#trail .glow{fill:none;stroke:var(--orange);stroke-width:10;stroke-linecap:round;opacity:.25;filter:blur(8px)}
+#trail .live{fill:none;stroke:url(#grad);stroke-width:3;stroke-linecap:round}
+.stops{position:relative;display:flex;flex-direction:column;gap:120px;z-index:1}
+.stop{position:relative;width:46%}
+.stop:nth-child(odd){align-self:flex-start}
+.stop:nth-child(even){align-self:flex-end}
+.pin{position:absolute;top:34px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid rgba(255,255,255,.2);transition:all .5s var(--ease);z-index:2}
+.stop:nth-child(odd) .pin{right:calc(-8.7% - 9px)}
+.stop:nth-child(even) .pin{left:calc(-8.7% - 9px)}
+.stop.active .pin{background:var(--orange);border-color:var(--orange-light);box-shadow:0 0 0 6px rgba(255,122,0,.15),0 0 24px var(--orange);transform:scale(1.15)}
+.card{padding:32px;border-radius:16px}
+.card-top{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.card-top .num{font:600 2.25rem/1 var(--heading);background:linear-gradient(to bottom,#fff,rgba(255,255,255,.2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h3{font-size:1.5rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin-bottom:12px}
+.card p{color:var(--gray-400);line-height:1.7}
+.card ul{list-style:none;margin-top:16px}
+.card li{position:relative;padding-left:20px;margin:8px 0;font-size:.95rem;color:var(--white-70)}
+.card li::before{content:'';position:absolute;left:2px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.card .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.card .tags .glass-panel{color:var(--gray-300)}
+.card.highlight::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,122,0,.18),rgba(88,28,135,.3));z-index:-1}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;color:var(--orange-light)}
+@media (max-width:900px){
+  .stops{gap:56px;padding-left:40px}
+  .stop,.stop:nth-child(odd),.stop:nth-child(even){width:100%;align-self:stretch}
+  .stop:nth-child(odd) .pin,.stop:nth-child(even) .pin{left:-49px;right:auto}
+  .card{padding:24px}
+}
+
+/* ===== Skills ===== */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.skill{padding:32px;border-radius:16px}
+.skill .icon-box{margin-bottom:24px;transition:transform .5s}
+.skill:hover .icon-box{transform:scale(1.1)}
+.skill h3{font-size:1.25rem;font-weight:500;letter-spacing:-.01em;margin-bottom:12px}
+.skill p{color:var(--gray-400);line-height:1.7}
+@media (max-width:1023px){.skills{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:639px){.skills{grid-template-columns:1fr}}
+
+/* ===== Destination ===== */
+.destination{padding:64px 48px;border-radius:24px;text-align:center}
+.destination::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 0%,rgba(255,122,0,.22),transparent 65%)}
+.destination .muted{color:var(--gray-500)}
+.destination .muted b{font-weight:inherit;color:var(--orange)}
+.destination h2{font-size:clamp(2rem,4.5vw,3rem);font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.destination p{max-width:560px;margin:20px auto 32px;color:var(--white-70);font-size:1.125rem}
+.destination .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+footer{border-top:1px solid rgba(255,255,255,.08);padding:32px 0;margin-top:4rem}
+footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .split-line>span{transform:none;transition:none}
+  .liquid-blob,.role-beam{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+<div class="noise-overlay"></div>
+
+<div class="ambient" aria-hidden="true">
+  <div class="liquid-blob" style="background:#ff7a00;width:500px;height:500px;top:-100px;left:-100px;opacity:.2;animation-duration:15s"></div>
+  <div class="liquid-blob" style="background:#b91c1c;width:400px;height:400px;top:40%;right:-100px;opacity:.15;animation-duration:20s;animation-delay:-5s"></div>
+  <div class="liquid-blob" style="background:#d97706;width:600px;height:600px;bottom:-150px;left:20%;opacity:.15;animation-duration:25s;animation-delay:-10s"></div>
+</div>
+
+<nav>
+  <div class="container">
+    <div class="glass-panel bar">
+      <a class="brand cursor-hover" href="#hero">CHARLES LEÃO <span class="orb">CL</span></a>
+      <div class="nav-links">
+        <a class="cursor-hover" href="#journey">Journey</a>
+        <a class="cursor-hover" href="#skills">Skills</a>
+        <a class="cursor-hover" href="#end">Destination</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header id="hero">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:32px">
+      <span class="role-card">
+        <span class="role-border"></span>
+        <span class="role-beam"></span>
+        <span class="role-inner"><span class="role"><span>Full-stack </span><b>.NET</b><span> developer</span></span></span>
+      </span>
+    </div>
+    <h1>
+      <span class="split-line"><span>CHARLES</span></span>
+      <span class="split-line"><span class="fade" style="transition-delay:100ms">LEÃO</span></span>
+    </h1>
+    <p class="lead reveal d2">This is my journey on FoodCare, a hospital <span class="cursor-hover">meal-ordering</span> platform for patients, their companions, staff and visitors. I worked on payments, integrations, architecture and building the new version of the product.</p>
+
+    <div class="stats reveal d3">
+      <div class="glass-panel stat"><span>Items<br>delivered</span><b data-count="145">0</b></div>
+      <div class="glass-panel stat"><span>Sprints with<br>deliveries</span><b data-count="12">0</b></div>
+      <div class="glass-panel stat"><span>Items in<br>the new V2</span><b data-count="28">0</b></div>
+      <div class="glass-panel stat"><span>Stops on<br>the journey</span><b data-count="12">0</b></div>
+    </div>
+
+    <div class="electric-card reveal d5">
+      <div class="ec-border"></div>
+      <div class="ec-inner">
+        <div class="ec-glow"></div>
+        <h3>Tech stack</h3>
+        <p class="ec-desc">Technologies and services used across the 145 deliveries.</p>
+        <div class="ec-divider"><span>12 technologies</span></div>
+        <div class="ec-grid"><div class="ec-group"><div class="ec-label">Backend</div><ul><li><i class="icon" data-i="code"></i><span>C# / .NET</span></li><li><i class="icon" data-i="layers"></i><span>ASP.NET Web API</span></li><li><i class="icon" data-i="db"></i><span>SQL</span></li></ul></div><div class="ec-group"><div class="ec-label">Payments</div><ul><li><i class="icon" data-i="link"></i><span>Webhooks</span></li><li><i class="icon" data-i="shield"></i><span>JWT</span></li><li><i class="icon" data-i="card"></i><span>Asaas</span></li><li><i class="icon" data-i="card"></i><span>Pagar.me</span></li></ul></div><div class="ec-group"><div class="ec-label">Platform</div><ul><li><i class="icon" data-i="phone"></i><span>PWA</span></li><li><i class="icon" data-i="cloud"></i><span>Azure Blob Storage</span></li><li><i class="icon" data-i="git"></i><span>Azure DevOps</span></li></ul></div><div class="ec-group"><div class="ec-label">Quality</div><ul><li><i class="icon" data-i="bell"></i><span>Rollbar</span></li><li><i class="icon" data-i="search"></i><span>.NET Analyzers</span></li></ul></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-down reveal d5">
+    <span class="micro" style="color:var(--gray-500)">Follow the journey</span>
+    <div class="line"></div>
+  </div>
+</header>
+
+<!-- ============ JOURNEY ============ -->
+<section class="ds-section" id="journey">
+  <svg id="trail" aria-hidden="true">
+    <defs>
+      <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ff7a00"/><stop offset="1" stop-color="#c2410c"/>
+      </linearGradient>
+    </defs>
+    <path class="base"/><path class="glow"/><path class="live"/>
+  </svg>
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 class="section-title">The journey</h2>
+      <p>Twelve stops, from version 1.4 to the launch of <span style="font-weight:600;color:var(--orange)">2.0</span>.</p>
+    </div>
+
+    <div class="stops">
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="code"></i></div>
+            <div><div class="caption">Stop 01</div></div></div>
+          <h3>Code quality as the starting point</h3>
+          <p>Before speeding up, I got the foundation in order: I adopted static analysis and standardized the code across every project.</p>
+          <ul>
+            <li>Set up .NET Analyzers and style rules in the API, Application and External projects</li>
+            <li>Systematically eliminated compiler warnings</li>
+            <li>Used Rollbar to monitor errors in production</li>
+          </ul>
+          <div class="tags"><span class="glass-panel tag">Static analysis</span><span class="glass-panel tag">Observability</span><span class="glass-panel tag">Clean code</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="bug"></i></div>
+            <div><div class="caption">Stop 02</div></div></div>
+          <h3>Critical bug: duplicate admissions</h3>
+          <p>The system generated repeated admission numbers, and the right patient could not log in. I found the root cause and restored data integrity.</p>
+          <ul>
+            <li>Fixed the generation of unique admission numbers</li>
+            <li>Added a rule that prevents admissions with overlapping dates</li>
+          </ul>
+          <div class="tags"><span class="glass-panel tag">Debugging</span><span class="glass-panel tag">Data integrity</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="layers"></i></div>
+            <div><div class="caption">Stop 03</div></div></div>
+          <h3>Architectural refactoring</h3>
+          <p>Small business-rule changes kept causing bugs. I restructured the core services with <strong style="color:#fff">Factory Builder</strong> and <strong style="color:#fff">Strategy</strong>.</p>
+          <ul>
+            <li>Refactored the order, payment and menu services</li>
+            <li>Redesigned the payment-method enum and the constructors</li>
+            <li>Separated business logic from the presentation layer</li>
+          </ul>
+          <div class="tags"><span class="glass-panel tag">Design patterns</span><span class="glass-panel tag">SOLID</span><span class="glass-panel tag">Refactoring</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="shield"></i></div>
+            <div><div class="caption">Stop 04</div></div></div>
+          <h3>Security and data protection</h3>
+          <p>I identified and closed points of exposure, and strengthened the validation of sensitive data.</p>
+          <ul>
+            <li>Reviewed endpoint security: each response carries only the data the client needs, and internal settings stay on the server</li>
+            <li>Moved the geolocation lookup to the backend</li>
+            <li>Added validation for taxpayer IDs (CPF), postal codes and cards; consent under the LGPD, Brazil’s data protection law; and an access history</li>
+          </ul>
+          <div class="tags"><span class="glass-panel tag">AppSec</span><span class="glass-panel tag">LGPD</span><span class="glass-panel tag">Validation</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card highlight cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="card"></i></div>
+            <div><div class="caption">Stop 05</div></div></div>
+          <h3>Event-driven payments</h3>
+          <p>I had the payment gateways notify the system through webhooks, with dedicated authentication for external calls.</p>
+          <ul>
+            <li>Issued a JWT per hospital unit to authenticate external APIs</li>
+            <li>Completed the Asaas webhooks and implemented the Pagar.me webhooks (both Brazilian gateways)</li>
+            <li>Versioned the endpoint and added an "Awaiting payment confirmation" status</li>
+            <li>Added Pix (Brazil’s instant payment system), per-gateway minimums and integrated cancellation</li>
+          </ul>
+          <div class="tags"><span class="tag tag-popular">Highlight</span><span class="glass-panel tag">Webhooks</span><span class="glass-panel tag">JWT</span><span class="glass-panel tag">Asaas</span><span class="glass-panel tag">Pagar.me</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="refresh"></i></div>
+            <div><div class="caption">Stop 06</div></div></div>
+          <h3>Background jobs</h3>
+          <p>I created a Jobs project that automatically checks the payment status of orders, so paid orders no longer get stuck as "Awaiting payment".</p>
+          <div class="tags"><span class="glass-panel tag">Background jobs</span><span class="glass-panel tag">Reconciliation</span><span class="glass-panel tag">Resilience</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="clock"></i></div>
+            <div><div class="caption">Stop 07</div></div></div>
+          <h3>Delivery time scheduling</h3>
+          <p>End-to-end feature: delivery times are linked to meal services, and users choose when to receive their meal as they order.</p>
+          <div class="tags"><span class="glass-panel tag">Data modeling</span><span class="glass-panel tag">Full-stack</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card highlight cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="zap"></i></div>
+            <div><div class="caption">Stop 08</div></div></div>
+          <h3>Performance: from 30–40 s to a fast response</h3>
+          <p>The hospital unit query took 30 to 40 seconds and froze unit selection and the admin dashboard. I investigated it and reworked the data access.</p>
+          <ul>
+            <li>Replaced synchronous repository calls with asynchronous ones</li>
+            <li>Wrote async versions of the database access methods</li>
+            <li>Marked services as <code>internal sealed</code></li>
+          </ul>
+          <div class="tags"><span class="tag tag-popular">Highlight</span><span class="glass-panel tag">async/await</span><span class="glass-panel tag">Performance</span><span class="glass-panel tag">.NET</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="link"></i></div>
+            <div><div class="caption">Stop 09</div></div></div>
+          <h3>Integration with the nutrition system</h3>
+          <p>I kept FoodCare in sync with Nutriun, the system that plans and produces the meals.</p>
+          <ul>
+            <li>Sent the payment status of production orders and their sub-items</li>
+            <li>Enforced order cutoff times, companion rules and hospital stay dates</li>
+            <li>Filtered locations and items by external ID</li>
+          </ul>
+          <div class="tags"><span class="glass-panel tag">System integration</span><span class="glass-panel tag">APIs</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card highlight cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="phone"></i></div>
+            <div><div class="caption">Stop 10</div></div></div>
+          <h3>Ordering flows for the new V2</h3>
+          <p>I built the backend for the role-based ordering flows in the new version of the product.</p>
+          <ul>
+            <li>Covered staff, visitors and companions, with or without a meal entitlement</li>
+            <li>Ensured location selection for users coming in through a QR code</li>
+            <li>Added "Anytime" items and a tray with edit, remove and clear options</li>
+            <li>Kept prices consistent across V2, the hospital unit and the gateway</li>
+          </ul>
+          <div class="tags"><span class="tag tag-popular">XL</span><span class="glass-panel tag">Business rules</span><span class="glass-panel tag">Full-stack</span><span class="glass-panel tag">V2</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="bell"></i></div>
+            <div><div class="caption">Stop 11</div></div></div>
+          <h3>Notification system</h3>
+          <p>Work estimated as XL: patients follow the status of their order through notifications.</p>
+          <ul>
+            <li>Built the notification backend and moved notification creation from the front end to the server</li>
+            <li>Added "Track order" cards and read status</li>
+            <li>Connected the tracking screen to the order hub</li>
+          </ul>
+          <div class="tags"><span class="tag tag-popular">XL</span><span class="glass-panel tag">Architecture</span><span class="glass-panel tag">Front ↔ Back</span><span class="glass-panel tag">V2</span></div>
+        </div>
+      </article>
+
+      <article class="stop reveal"><span class="pin"></span>
+        <div class="glass-panel lift card cursor-hover">
+          <div class="card-top"><div class="icon-box"><i class="icon" data-i="leaf"></i></div>
+            <div><div class="caption">Stop 12</div></div></div>
+          <h3>Cafeteria attendance: less waste</h3>
+          <p>I designed and built meal opt-outs. The hospital no longer produces food that nobody is going to eat.</p>
+          <ul>
+            <li>Created a new table and endpoints for staff opt-outs</li>
+            <li>Added an "I won’t be eating" option for patients</li>
+            <li>Enabled the removal of unwanted dishes from the menu</li>
+          </ul>
+          <div class="tags"><span class="tag" style="background:rgba(239,68,68,.9);animation:pulse 2s infinite">2.0 launch</span><span class="glass-panel tag">Data modeling</span><span class="glass-panel tag">Business impact</span></div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section class="ds-section" id="skills">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 class="section-title">What this journey shows</h2>
+      <p>Six areas that recur across the 145 deliveries.</p>
+    </div>
+    <div class="skills">
+      <div class="glass-panel lift skill reveal cursor-hover"><div class="icon-box"><i class="icon" data-i="layers"></i></div><h3>Architecture</h3><p>Design patterns, safe refactoring, separation of layers.</p></div>
+      <div class="glass-panel lift skill reveal d1 cursor-hover"><div class="icon-box"><i class="icon" data-i="link"></i></div><h3>Integrations</h3><p>Payment gateways, webhooks and partner systems.</p></div>
+      <div class="glass-panel lift skill reveal d2 cursor-hover"><div class="icon-box"><i class="icon" data-i="zap"></i></div><h3>Performance</h3><p>Bottleneck diagnosis and asynchronous programming.</p></div>
+      <div class="glass-panel lift skill reveal cursor-hover"><div class="icon-box"><i class="icon" data-i="shield"></i></div><h3>Security</h3><p>JWT, data exposure, validation and the LGPD.</p></div>
+      <div class="glass-panel lift skill reveal d1 cursor-hover"><div class="icon-box"><i class="icon" data-i="leaf"></i></div><h3>Product</h3><p>End-to-end features with an impact on cost and experience.</p></div>
+      <div class="glass-panel lift skill reveal d2 cursor-hover"><div class="icon-box"><i class="icon" data-i="code"></i></div><h3>Quality</h3><p>Static analysis, standardization and observability.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESTINATION ============ -->
+<section class="ds-section" id="end" style="padding-top:2rem">
+  <div class="container">
+    <div class="glass-panel destination reveal">
+      <h2>From a critical bug<br><span class="muted">to the <b>2.0</b> launch</span></h2>
+      <p>145 items delivered on FoodCare.</p>
+      <div class="ctas">
+        <a class="btn-secondary glass-panel cursor-hover" href="#hero">Back to top</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.proximo{display:block;position:relative;z-index:2;padding:44px max(5vw,20px) 52px;border-top:1px solid #ffffff26;color:#fff;text-decoration:none;transition:background .25s,color .25s}
+.proximo span{display:block;font-size:16px;opacity:.75}.proximo b{display:flex;align-items:center;gap:18px;margin-top:6px;font-size:clamp(2rem,5vw,3.4rem);font-weight:400;line-height:1.1;letter-spacing:-.03em}
+.proximo svg{transition:transform .25s}.proximo:hover{background:#2fd3b5;color:#0a0b0c}.proximo:hover svg{transform:translateX(8px)}
+footer{margin-top:0}</style><a class="proximo cursor-hover" href="../liga-pa-kua/"><span>Next project</span><b>Pa-Kua International League <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></b></a>
+<footer>
+  <div class="container">
+    <span class="caption">Charles Leão · Portfolio</span>
+    <span class="caption">FoodCare</span>
+  </div>
+</footer>
+
+<script>
+// ---------- Icons (Lucide-style strokes) ----------
+(function(){
+  const I = {
+    arrow:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    bug:'<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 3l1 3M14 3l-1 3"/>',
+    layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    card:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>',
+    refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+    bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+    cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    git:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'
+  };
+  document.querySelectorAll('i.icon[data-i]').forEach(el=>{
+    el.outerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="${el.getAttribute('style')||''}">${I[el.dataset.i]||''}</svg>`;
+  });
+})();
+
+// ---------- Cursor: ring + dot + trail ----------
+(function(){
+  const ring = document.getElementById('cursor-ring'), dot = document.getElementById('cursor-dot');
+  if (matchMedia('(hover: none), (max-width: 767px)').matches) return;
+  let rafId, tx = innerWidth/2, ty = innerHeight/2, cx = tx, cy = ty, boost = 0;
+  const N = 18, segs = [], sx = Array(N).fill(tx), sy = Array(N).fill(ty);
+  const op = i => Math.max(.15, .9 - i*.04), sz = i => Math.max(4, 12 - i*.5);
+  for (let i=0;i<N;i++){
+    const el = document.createElement('div'); el.className = 'cursor-seg';
+    el.style.width = el.style.height = sz(i)+'px';
+    el.style.background = 'rgba(255,160,60,'+Math.min(.95,.65+.02*(N-i))+')';
+    el.style.boxShadow = '0 0 0 2px rgba(194,65,12,.08),0 0 18px rgba(255,122,0,.25)';
+    el.style.opacity = op(i); document.body.appendChild(el); segs.push(el);
+  }
+  const resize = () => segs.forEach((el,i)=>{ el.style.width = el.style.height = (sz(i)+boost)+'px'; });
+  const tick = () => {
+    cx += (tx-cx)*.22; cy += (ty-cy)*.22;
+    ring.style.left = cx+'px'; ring.style.top = cy+'px';
+    dot.style.left = tx+'px'; dot.style.top = ty+'px';
+    sx[0] += (tx-sx[0])*.28; sy[0] += (ty-sy[0])*.28;
+    for (let i=1;i<N;i++){ sx[i] += (sx[i-1]-sx[i])*.28; sy[i] += (sy[i-1]-sy[i])*.28; }
+    for (let i=0;i<N;i++){ segs[i].style.left = sx[i]+'px'; segs[i].style.top = sy[i]+'px'; }
+    rafId = requestAnimationFrame(tick);
+  };
+  const enlarge = () => { ring.style.width = ring.style.height = '44px'; ring.style.borderColor = 'rgba(255,179,71,1)';
+    ring.style.boxShadow = '0 0 0 3px rgba(255,179,71,.15),0 0 60px rgba(255,122,0,.35)'; boost = 2; resize(); };
+  const reset = () => { ring.style.width = ring.style.height = '28px'; ring.style.borderColor = 'rgba(255,138,30,.85)';
+    ring.style.boxShadow = '0 0 0 2px rgba(194,65,12,.15),0 0 30px rgba(255,122,0,.25)'; boost = 0; resize(); };
+  addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, {passive:true});
+  document.documentElement.addEventListener('mouseleave', () => { ring.style.opacity = dot.style.opacity = '0'; segs.forEach(s=>s.style.opacity='0'); });
+  document.documentElement.addEventListener('mouseenter', () => { ring.style.opacity = dot.style.opacity = '.9'; segs.forEach((s,i)=>s.style.opacity=op(i)); });
+  document.querySelectorAll('a, button, .cursor-hover').forEach(el => { el.addEventListener('mouseenter', enlarge); el.addEventListener('mouseleave', reset); });
+  addEventListener('mousedown', () => ring.style.transform = 'translate(-50%,-50%) scale(.88)');
+  addEventListener('mouseup', () => ring.style.transform = 'translate(-50%,-50%) scale(1)');
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(rafId); else rafId = requestAnimationFrame(tick); });
+  rafId = requestAnimationFrame(tick);
+})();
+
+// ---------- Reveal, counters and trail ----------
+(function(){
+  const reveals = [...document.querySelectorAll('.reveal')];
+  const reveal = () => reveals.forEach(r => { if (r.getBoundingClientRect().top < innerHeight - 100) r.classList.add('active'); });
+
+  const journey = document.getElementById('journey');
+  const svg = document.getElementById('trail');
+  const [base, glow, live] = ['.base','.glow','.live'].map(s => svg.querySelector(s));
+  const stops = [...document.querySelectorAll('.stop')];
+  let len = 0;
+
+  // pin center relative to the section, ignoring transforms (reveal/hover)
+  function pinPoint(pin){
+    let x = pin.offsetWidth/2, y = pin.offsetHeight/2, el = pin;
+    while (el && el !== journey){ x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    return [x, y];
+  }
+
+  function buildPath(){
+    const W = journey.offsetWidth, mobile = W < 900;
+    const pts = stops.map(s => pinPoint(s.querySelector('.pin')));
+    if (!pts.length) return;
+    const amp = mobile ? 0 : Math.min(260, W * .2);
+    let d = `M ${pts[0][0]} ${pts[0][1] - 160} L ${pts[0][0]} ${pts[0][1]}`;
+    for (let i=1;i<pts.length;i++){
+      const [x0,y0] = pts[i-1], [x1,y1] = pts[i], h = y1 - y0, dir = (i-1) % 2 === 0 ? 1 : -1;
+      d += ` C ${x0 + dir*amp} ${y0 + h*.15}, ${x1 + dir*amp} ${y1 - h*.15}, ${x1} ${y1}`;
+    }
+    const last = pts[pts.length-1];
+    d += mobile
+      ? ` L ${last[0]} ${journey.offsetHeight}`
+      : ` C ${last[0]} ${last[1]+200}, ${W/2} ${last[1]+160}, ${W/2} ${journey.offsetHeight}`;
+    [base, glow, live].forEach(p => p.setAttribute('d', d));
+    len = live.getTotalLength();
+    live.style.strokeDasharray = glow.style.strokeDasharray = len;
+    onScroll();
+  }
+
+  function onScroll(){
+    reveal();
+    if (!len) return;
+    const jr = journey.getBoundingClientRect();
+    // draws the line down to 60% of the viewport (the trail only goes down, so we can search by y)
+    const targetY = innerHeight * .6 - jr.top;
+    let lo = 0, hi = len;
+    for (let k = 0; k < 18; k++){ const mid = (lo + hi) / 2; if (live.getPointAtLength(mid).y < targetY) lo = mid; else hi = mid; }
+    live.style.strokeDashoffset = glow.style.strokeDashoffset = len - lo;
+  }
+
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = +el.dataset.count; let n = 0;
+    const step = () => { n = Math.min(target, n + Math.ceil(target/40)); el.textContent = n; if (n < target) requestAnimationFrame(step); };
+    setTimeout(step, 700);
+  });
+
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', buildPath);
+  if (window.ResizeObserver) new ResizeObserver(() => buildPath()).observe(journey);
+  addEventListener('load', () => { buildPath(); setTimeout(() => document.getElementById('hero').classList.add('hero-revealed'), 300); });
+  if (document.fonts) document.fonts.ready.then(buildPath);
+  reveal(); buildPath();
+})();
+</script>
+</body>
+</html>

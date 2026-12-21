@@ -401,6 +401,14 @@ details[open] summary{background:var(--background-elevated)}
 .numeros li:last-child .red-light-glow{background:var(--azul)}
 .rodape{padding:28px var(--f-section-x);border-top:1px solid var(--border-subtle);font-size:14px;color:var(--text-muted)}
 
+/* fechamento */
+.fim{padding:0 var(--f-section-x) var(--section-standard)}
+.fim>div{position:relative;overflow:hidden;isolation:isolate;padding:clamp(44px,6vw,80px) clamp(20px,4vw,48px);text-align:center;background:#0b0916;border:1px solid var(--border-main);border-radius:var(--radius-card)}
+.fim>div::before{content:"";position:absolute;z-index:-1;left:50%;top:-190px;width:min(760px,90%);height:260px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(90deg,var(--azul),var(--brand-500));filter:blur(90px);opacity:.55}
+.fim .css-dot-overlay{z-index:-1;opacity:.55}
+.fim h2{font-size:clamp(2rem,1.2rem + 3vw,3.5rem);text-wrap:balance}.fim h2 span{display:block;color:var(--lilas)}
+.fim p{margin:18px auto 28px;max-width:34em;text-wrap:balance}
+
 @media(max-width:991px){
   .stack{grid-template-columns:minmax(0,1fr)}.stack ul{columns:2;column-gap:16px}.stack li{break-inside:avoid}
   .stack>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:16px}
@@ -578,6 +586,12 @@ details[open] summary{background:var(--background-elevated)}
     <div class="demo"><div class="css-dot-overlay"></div>
       <div class="abas" id="d11a" role="group" aria-label="Comparar plataformas"><button type="button" aria-pressed="false">Antes</button><button type="button" class="on" aria-pressed="true">Depois</button></div>
       <div class="painel" id="d11" aria-live="polite"></div></div></article>
+</div></section>
+
+<section class="fim"><div class="larg"><div class="css-dot-overlay"></div>
+  <h2 class="ks-display-m">Dos componentes Blazor à <span>API em ASP.NET Core 10</span></h2>
+  <p class="ks-body-l">173 pull requests concluídos e 162 demandas atendidas no Nutriun.</p>
+  <a class="ks-button-secondary" href="#topo"><span class="ks-text-button-s">Voltar ao topo</span></a>
 </div></section>
 
 </main>
