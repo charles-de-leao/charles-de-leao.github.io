@@ -109,7 +109,7 @@ nav .bar{display:flex;align-items:center;justify-content:space-between;padding:1
 .nav-links{display:flex;gap:32px}
 .nav-links a{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--white-70);transition:color .2s}
 .nav-links a:hover{color:#fff}
-@media (max-width:767px){.nav-links{display:none}}
+@media (max-width:767px){.nav-links a[href^="#"]{display:none}.nav-links a{padding:10px 0;letter-spacing:.06em}nav .bar{gap:12px;padding-block:6px}.brand{white-space:nowrap}}
 
 /* ===== Hero ===== */
 #hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:120px 0 150px}
@@ -225,8 +225,9 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 <nav>
   <div class="container">
     <div class="glass-panel bar">
-      <a class="brand cursor-hover" href="#hero">CHARLES LEÃO <span class="orb">CL</span></a>
+      <a class="brand cursor-hover" href="../">CHARLES LEÃO <span class="orb">CL</span></a>
       <div class="nav-links">
+        <a class="cursor-hover" href="../">Projects</a>
         <a class="cursor-hover" href="#journey">Journey</a>
         <a class="cursor-hover" href="#skills">Skills</a>
         <a class="cursor-hover" href="#end">Destination</a>
