@@ -50,7 +50,7 @@ h1 span{display:block;margin-top:24px;font-size:clamp(1.25rem,1rem + .9vw,1.7rem
 .dados dl{display:flex;flex-wrap:wrap;gap:14px 34px;margin:22px 0 30px}
 .dados dt{width:max-content;font-size:clamp(1.9rem,2.8vw,2.6rem);font-weight:300;line-height:1.05;letter-spacing:-.03em;background:linear-gradient(90deg,#fff,var(--c1) 45%,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}.dados dd{margin-top:4px;font-size:15px;line-height:1.3;color:var(--tinta2)}
 .ver{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin-top:auto;padding:12px 18px;border-radius:4px;background:var(--c2);color:var(--sobre);font-weight:500;transition:background .25s}
-.ver svg{transition:transform .25s}.ver:hover{background:var(--c1)}.ver:hover svg{transform:translateX(5px)}
+.ver::after{content:"";position:absolute;inset:0}.ver svg{transition:transform .25s}.projeto .in:hover .ver{background:var(--c1)}.projeto .in:hover .ver svg{transform:translateX(5px)}.projeto .in:hover .foto img{transform:scale(1.025)}
 .foto{position:relative!important;min-height:540px;overflow:hidden;border-left:1px solid var(--fio)}.vira .foto{border-left:0;border-right:1px solid var(--fio)}
 .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,left top);transition:transform .8s var(--curva)}.foto:hover img{transform:scale(1.025)}
 .ponte{display:grid;grid-template-columns:1fr 1fr;padding-block:clamp(70px,12vh,120px)}
